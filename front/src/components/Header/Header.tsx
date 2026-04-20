@@ -35,7 +35,7 @@ const Header: React.FC<Props> = ({ user }) => {
               }}
             >
               <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-                <Link to="/">Trecks</Link>
+                <Link to="/">Chat</Link>
               </Typography>
 
               {user ? (

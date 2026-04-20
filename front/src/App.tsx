@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import Home from "./containers/Home";
+import Chat from "./containers/Chat";
 import Header from "./components/Header/Header";
 import { Container } from "@mui/material";
 import { selectUser } from "./components/users/store/usersSelectors";
@@ -14,7 +15,8 @@ const App = () => {
       <Header user={user} />
       <Container maxWidth="xl">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Chat user={user} />} />
+          <Route path="/login" element={<Home />} />
         </Routes>
       </Container>
     </>

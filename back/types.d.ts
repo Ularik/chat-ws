@@ -9,3 +9,10 @@ export interface UserFields {
   avatar?: string;
   __confirmPassword: string;
 }
+
+
+export interface ComingMessage {
+  type: "SEND_MESSAGE" | "LOGIN" | "LOGOUT";
+  user: string;
+  payload: string;
+}

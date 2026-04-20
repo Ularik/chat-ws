@@ -8,7 +8,9 @@ import usersRouter from "./routes/users";
 import config from "./config";
 import cookieParser from "cookie-parser";
 
+
 const app = express();
+
 
 app.use(
   cors({
@@ -18,10 +20,10 @@ app.use(
 );
 
 app.use(cookieParser());
-
 app.use(express.json());
 app.use(express.static(config.publicPath));
 const port = 8001;
+
 
 app.use("/users", usersRouter);
 
@@ -29,7 +31,8 @@ const run = async () => {
   await mongoose.connect(config.db);
 
   app.listen(port, () => {
-    console.log(`Server started on ${port} port!`);
+    console.log(`Server started on http://localhost:${port}`);
+    console.log(`WebSocket endpoint: ws://localhost:${port}/chat`);
   });
 
   process.on("exit", () => {
