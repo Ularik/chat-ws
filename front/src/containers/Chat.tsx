@@ -20,56 +20,83 @@ const Chat: React.FC<Props> = ({ user }) => {
     
       const ws = useRef<WebSocket | null>(null);
 
+      const changePayload = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setMessage(prevState => ({ ...prevState, [name]: value }));
+      };
+
       const sendMessage = (e: React.FormEvent) => {
         e.preventDefault();
         if (message.payload.trim() === '') return;
 
         if (ws.current) {
+            console.log(message)
             ws.current.send(JSON.stringify(message));
+            setMessage({
+              type: "SEND_MESSAGE",
+              user: user?.username,
+              payload: "",
+            });
         }
       }
     
-      useEffect(() => {
-        if (user) {
-            ws.current = new WebSocket("ws://localhost:8001/chat");
-            ws.current.onclose = () => console.log("ws closed");
-            ws.current.send(JSON.stringify({type: 'LOGIN', user: user.username, payload: ''}));
+    useEffect(() => {
+    if (!user) {
+        navigate("/login");
+        return;
+    }
 
-            ws.current.onmessage = (event) => {
-            const decodedMessage = JSON.parse(event.data) as ComingMessage;
-            const { type, payload } = decodedMessage;
-            if (type === "SEND_MESSAGE") {
-                setLastMessages(prevState => [...prevState, decodedMessage])
-            } else if (type === "LOGIN") {
-                console.log(payload);
-            }
+    const socket = new WebSocket("ws://localhost:8001/chat/");
+    ws.current = socket;
 
-            return () => {
-                if (ws.current) {
-                    const logoutMessage: ComingMessage = {
-                      type: "LOGOUT",
-                      user: user?.username,
-                      payload: "",
-                    };
-                    ws.current.send(JSON.stringify(logoutMessage));
-                    ws.current.close();
-                }
-            };
-            };
-        } else {
-            navigate('/login');
+    socket.onopen = () => {
+        console.log("Connected to WS");
+        socket.send(
+        JSON.stringify({
+            type: "LOGIN",
+            user: user.username,
+            payload: "",
+        }),
+        );
+    };
+
+    socket.onmessage = (event) => {
+        const decodedMessage = JSON.parse(event.data) as ComingMessage;
+        if (decodedMessage.type === "SEND_MESSAGE") {
+            setLastMessages((prev) => [...prev, decodedMessage]);
         }
-      }, [user, ws.current]);
+    };
+
+    socket.onclose = () => console.log("ws closed");
+
+    return () => {
+        if (socket.readyState === WebSocket.OPEN) {
+        socket.send(
+            JSON.stringify({ type: "LOGOUT", user: user.username, payload: "" }),
+        );
+        }
+        socket.close();
+    };
+    }, [user, navigate]);
+
     return (
       <>
-        <Box component={"form"} onSubmit={sendMessage} sx={{ width: '100%' }}>
-            <Box sx={{ minHeight: '400px', width: '100%' }}>
-                {lastMessages.map(message => (
-                    <Box sx={{ borderBottom: '1px solid black', padding: 3 }}>{message.payload}</Box>
-                ))}
-            </Box>
-          <TextField type="outline" maxRows={2} />
-          <Button variant="outlined">Send</Button>
+        <Box component={"form"} onSubmit={sendMessage} sx={{ width: "100%" }}>
+          <Box sx={{ minHeight: "400px", width: "100%" }}>
+            {lastMessages.map((message) => (
+              <Box sx={{ borderBottom: "1px solid black", padding: 3 }}>
+                {message.payload}
+              </Box>
+            ))}
+          </Box>
+          <TextField
+            type="outline"
+            maxRows={2}
+            name="payload"
+            value={message.payload}
+            onChange={changePayload}
+          />
+          <Button type="submit" variant="outlined">Send</Button>
         </Box>
       </>
     );

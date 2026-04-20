@@ -20,9 +20,7 @@ const MessageSchema = new mongoose.Schema({
     },
   },
   payload: String,
-}. {
-  da
-});
+}, { timestamps: true });
 
 const MessagesOrm = mongoose.model("Messages", MessageSchema);
 export default MessagesOrm;
