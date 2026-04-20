@@ -1,0 +1,24 @@
+import { Route, Routes } from "react-router";
+import Home from "./containers/Home";
+import Header from "./components/Header/Header";
+import { Container } from "@mui/material";
+import { selectUser } from "./components/users/store/usersSelectors";
+import { useAppSelector } from "./app/hooks";
+
+
+const App = () => {
+  const user = useAppSelector(selectUser);
+
+  return (
+    <>
+      <Header user={user} />
+      <Container maxWidth="xl">
+        <Routes>
+          <Route path="/" element={<Home />} />
+        </Routes>
+      </Container>
+    </>
+  );
+}
+
+export default App;
