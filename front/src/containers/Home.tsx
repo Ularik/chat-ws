@@ -1,9 +1,9 @@
-
+import Login from "../components/users/Login";
 
 const Home = () => {
     return (
         <>
-        Home
+        <Login/>
         </>
     )
 };

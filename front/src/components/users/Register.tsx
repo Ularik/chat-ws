@@ -2,10 +2,10 @@ import React, {useState} from 'react';
 import type {RegisterMutation} from "../../types";
 import {Avatar, Box, Button, Container, Grid, TextField, Typography} from "@mui/material";
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import {Link, useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router";
 import {useAppDispatch, useAppSelector} from "../../app/hooks.ts";
-import {selectRegisterError} from "./usersSelectors.ts";
-import {register} from "./usersThunks.ts";
+import {selectRegisterError} from "./store//usersSelectors.ts";
+import {register} from "./store//usersThunks.ts";
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import Visibility from '@mui/icons-material/Visibility';
@@ -92,18 +92,7 @@ const Register = () => {
                                 onChange={onInputChange}
                                 error={Boolean(getFieldError('password'))}
                                 helperText={getFieldError('password')}
-                                InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                onClick={() => setShowPassword(prev => !prev)}
-                                                edge="end"
-                                            >
-                                                {showPassword ? <VisibilityOff /> : <Visibility />}
-                                            </IconButton>
-                                        </InputAdornment>
-                                    ),
-                                }}
+                            
                             />
                         </Grid>
 
@@ -119,18 +108,7 @@ const Register = () => {
                                 onChange={onInputChange}
                                 error={Boolean(getFieldError('confirmPassword'))}
                                 helperText={getFieldError('confirmPassword')}
-                                InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                onClick={() => setShowConfirmPassword(prev => !prev)}
-                                                edge="end"
-                                            >
-                                                {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                                            </IconButton>
-                                        </InputAdornment>
-                                    ),
-                                }}
+                            
                             />
                         </Grid>
                     </Grid>
@@ -142,7 +120,7 @@ const Register = () => {
                     >
                         Sign Up
                     </Button>
-                    <Grid container justifyContent="flex-end">
+                    <Grid container sx={{justifyContent: "flex-end"}}>
                         <Grid>
                             <Link to='/login'>
                                 Already have an account? Sign in

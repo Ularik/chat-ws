@@ -1,7 +1,9 @@
 import { Box, Button, TextField } from "@mui/material";
-import type { ComingMessage, User } from "../types";
+import type { ComingMessage, SendingMessage, User } from "../types";
 import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router";
+import MessageItem from "../components/messages/MessageItem";
+import { Grid } from "@mui/material";
 
 
 interface Props {
@@ -11,7 +13,7 @@ interface Props {
 const Chat: React.FC<Props> = ({ user }) => {
     const navigate = useNavigate();
 
-      const [message, setMessage] = useState<ComingMessage>({
+      const [message, setMessage] = useState<SendingMessage>({
         type: "SEND_MESSAGE",
         user: user?.username,
         payload: "",
@@ -80,25 +82,32 @@ const Chat: React.FC<Props> = ({ user }) => {
     }, [user, navigate]);
 
     return (
-      <>
-        <Box component={"form"} onSubmit={sendMessage} sx={{ width: "100%" }}>
-          <Box sx={{ minHeight: "400px", width: "100%" }}>
-            {lastMessages.map((message) => (
-              <Box sx={{ borderBottom: "1px solid black", padding: 3 }}>
-                {message.payload}
-              </Box>
-            ))}
+      <Grid container spacing={2}>
+        <Grid size={4}>
+          <Box>
+            {user?.username}
           </Box>
-          <TextField
-            type="outline"
-            maxRows={2}
-            name="payload"
-            value={message.payload}
-            onChange={changePayload}
-          />
-          <Button type="submit" variant="outlined">Send</Button>
-        </Box>
-      </>
+        </Grid>
+        <Grid size={8}>
+          <Box component={"form"} onSubmit={sendMessage} sx={{ width: "100%" }}>
+            <Box sx={{ minHeight: "400px", width: "100%" }}>
+              {lastMessages.map((message) => (
+                <MessageItem key={message._id} message={message} />
+              ))}
+            </Box>
+            <TextField
+              type="outline"
+              maxRows={2}
+              name="payload"
+              value={message.payload}
+              onChange={changePayload}
+            />
+            <Button type="submit" variant="outlined">
+              Send
+            </Button>
+          </Box>
+        </Grid>
+      </Grid>
     );
 };
 

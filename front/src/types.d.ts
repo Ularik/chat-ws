@@ -6,6 +6,11 @@ export interface User {
   role: string;
 }
 
+export interface UserOnlyName {
+  _id: string;
+  username: string;
+}
+
 export interface ValidationError {
   errors: {
     [key: string]: {
@@ -34,8 +39,15 @@ export interface LoginMutation {
 }
 
 export interface ComingMessage {
+  _id: string;
+  type: "SEND_MESSAGE" | "LOGIN" | "LOGOUT";
+  user?: UserOnlyName;
+  payload: string;
+  createdAt: Date;
+}
+
+export interface SendingMessage {
   type: "SEND_MESSAGE" | "LOGIN" | "LOGOUT";
   user?: string;
   payload: string;
 }
-

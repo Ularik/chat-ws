@@ -64,7 +64,6 @@ usersRouter.post("/google", async (req, res, next) => {
       return res.status(400).send({ error: "Credential is required" });
     const client = new OAuth2Client(config.clientID);
 
-    console.log(req.body.credential);
     const ticket = await client.verifyIdToken({
       idToken: req.body.credential,
       audience: config.clientID,

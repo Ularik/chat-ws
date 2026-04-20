@@ -2,16 +2,17 @@ import React, {useState} from 'react';
 import type {LoginMutation} from "../../types";
 import {Alert, Avatar, Box, Button, Container, Grid, TextField, Typography} from "@mui/material";
 import LockOpenIcon from '@mui/icons-material/LockOpen';
-import {Link, useNavigate} from "react-router-dom";
+import { Link, useNavigate } from 'react-router';
 import {useAppDispatch, useAppSelector} from "../../app/hooks.ts";
-import {selectLoginError} from "./usersSelectors.ts";
-import {googleLogin, login} from "./usersThunks.ts";
+import {selectLoginError} from "./store/usersSelectors.ts";
+import {googleLogin, login} from "./store/usersThunks.ts";
 import InputAdornment from "@mui/material/InputAdornment";
 import IconButton from "@mui/material/IconButton";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import Visibility from "@mui/icons-material/Visibility";
 import {GoogleLogin} from "@react-oauth/google";
 import { toast } from "react-toastify";
+
 
 const Login = () => {
     const dispatch = useAppDispatch();
@@ -91,18 +92,6 @@ const Login = () => {
                                 autoComplete="new-password"
                                 value={form.password}
                                 onChange={onInputChange}
-                                InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                onClick={() => setShowPassword(prev => !prev)}
-                                                edge="end"
-                                            >
-                                                {showPassword ? <VisibilityOff /> : <Visibility />}
-                                            </IconButton>
-                                        </InputAdornment>
-                                    ),
-                                }}
                             />
                         </Grid>
                     </Grid>
@@ -126,7 +115,7 @@ const Login = () => {
                             onError={() => toast.error('Google login failed')}
                         />
                     </Box>
-                    <Grid container justifyContent="flex-end">
+                    <Grid container sx={{ justifyContent: "flex-end"}}>
                         <Grid>
                             <Link to='/register'>
                                Or sing up

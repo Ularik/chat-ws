@@ -39,7 +39,10 @@ const connectedClients: WebSocket[] = [];
 app.ws("/chat", async (ws, req) => {
   console.log("User connected");
 
-  const lastMessages = await MessagesOrm.find().sort({ createdAt: -1 }).limit(30);
+  const lastMessages = await MessagesOrm.find()
+    .sort({ createdAt: 1 })
+    .populate("user", "username")
+    .limit(30);
   connectedClients.push(ws);
 
   lastMessages.forEach(message => {
@@ -60,13 +63,11 @@ app.ws("/chat", async (ws, req) => {
         await newMess.save();
 
         connectedClients.forEach((client) => {
-          client.send(JSON.stringify(commingMes));
+          client.send(JSON.stringify(newMess));
         });
       } else if (commingMes.type === 'LOGIN') {
-          console.log(user, commingMes);
         const userAuth = await UserOrm.findOne({ username: commingMes.user });
         if (userAuth) user = userAuth;
-        console.log(user);
       } else if (commingMes.type === 'LOGOUT') {
         user = undefined;
       }

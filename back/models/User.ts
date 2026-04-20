@@ -43,8 +43,7 @@ const UserSchema = new mongoose.Schema<
     },
 
     displayName: {
-      type: String,
-      required: true,
+      type: String
     },
     googleID: String,
     avatar: String,

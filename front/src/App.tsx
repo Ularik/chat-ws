@@ -5,6 +5,7 @@ import Header from "./components/Header/Header";
 import { Container } from "@mui/material";
 import { selectUser } from "./components/users/store/usersSelectors";
 import { useAppSelector } from "./app/hooks";
+import Register from "./components/users/Register";
 
 
 const App = () => {
@@ -17,6 +18,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Chat user={user} />} />
           <Route path="/login" element={<Home />} />
+          <Route path="/register" element={<Register />} />
         </Routes>
       </Container>
     </>
