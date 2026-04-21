@@ -57,6 +57,7 @@ usersRouter.post("/", imagesUpload.single("avatar"), async (req, res, next) => {
   }
 });
 
+
 // google register
 usersRouter.post("/google", async (req, res, next) => {
   try {
@@ -64,6 +65,7 @@ usersRouter.post("/google", async (req, res, next) => {
       return res.status(400).send({ error: "Credential is required" });
     const client = new OAuth2Client(config.clientID);
 
+    console.log(req.body.credential);
     const ticket = await client.verifyIdToken({
       idToken: req.body.credential,
       audience: config.clientID,
@@ -108,7 +110,7 @@ usersRouter.post("/google", async (req, res, next) => {
     res.cookie("accessToken", createAccessToken(userSave._id.toString()), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict", // Защита от CSRF (Cross site request forgery),
+      sameSite: "strict", 
       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 дней
     });
 

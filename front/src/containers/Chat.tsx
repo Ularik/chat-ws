@@ -71,12 +71,13 @@ const Chat: React.FC<Props> = ({ user }) => {
 
     ws.current.onclose = (e) => {
       console.log("ws closed", e.code, e.reason);
+      ws.current = new WebSocket("ws://localhost:8001/chat/");
     };
 
     return () => {
           ws.current?.close();
     };
-    }, [navigate]);
+    }, []);
 
     useEffect(() => {
       containerRef.current?.scrollIntoView({ behavior: "smooth" });
