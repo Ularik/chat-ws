@@ -40,7 +40,7 @@ export interface LoginMutation {
 
 export interface ComingMessage {
   _id: string;
-  type: "SEND_MESSAGE" | "LOGIN" | "LOGOUT";
+  type: "SEND_MESSAGE" | "LOGIN" | "LOGOUT" | "USERS";
   user?: UserOnlyName;
   payload: string;
   createdAt: Date;

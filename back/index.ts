@@ -34,53 +34,79 @@ const port = 8001;
 
 app.use("/users", usersRouter);
 
-const connectedClients: WebSocket[] = [];
+type Client = {
+  ws: WebSocket;
+  user: HydratedDocument<UserFields> | null;
+};
+
+const connectedClients: Client[] = [];
+
 
 app.ws("/chat", async (ws, req) => {
   console.log("User connected");
+  const client: Client = { ws, user: null };
+  connectedClients.push(client);
 
   const lastMessages = await MessagesOrm.find()
     .sort({ createdAt: 1 })
     .populate("user", "username")
     .limit(30);
-  connectedClients.push(ws);
-
   lastMessages.forEach(message => {
     ws.send(JSON.stringify(message));
-  })
+  });
 
-  let user: HydratedDocument<UserFields> | undefined = undefined;
+  const broadcastUsers = () => {
+    const users = connectedClients.filter((c) => c.user).map((c) => c.user!.username);
+
+    connectedClients.forEach((c) => {
+      c.ws.send(
+        JSON.stringify({
+          type: "USERS",
+          payload: users,
+        }),
+      );
+    });
+  };
 
   ws.on("message", async (message) => {
     const commingMes = JSON.parse(message.toString()) as ComingMessage;
+
     try {
-      if (commingMes.type === 'SEND_MESSAGE') {
+      if (commingMes.type === "LOGIN") {
+        const user = await UserOrm.findOne({ token: commingMes.payload });
+
+        if (!user) {
+          ws.close();
+          return;
+        }
+
+        client.user = user;
+        broadcastUsers();
+      } else if (commingMes.type === "SEND_MESSAGE") {
+        if (!client.user) return;
+
         const newMess = new MessagesOrm({
           type: commingMes.type,
-          user: user,
-          payload: commingMes.payload
+          user: client.user,
+          payload: commingMes.payload,
         });
+
         await newMess.save();
 
         connectedClients.forEach((client) => {
-          client.send(JSON.stringify(newMess));
+          client.ws.send(JSON.stringify(newMess));
         });
-      } else if (commingMes.type === 'LOGIN') {
-        const userAuth = await UserOrm.findOne({ username: commingMes.user });
-        if (userAuth) user = userAuth;
-      } else if (commingMes.type === 'LOGOUT') {
-        user = undefined;
       }
-
     } catch (err) {
       ws.send(JSON.stringify({ error: "Invalid message" }));
     }
   });
 
   ws.on("close", () => {
-    const user = connectedClients.indexOf(ws);
-    connectedClients.splice(user, 1);
+    const index = connectedClients.indexOf(client);
+    connectedClients.splice(index, 1);
     console.log("User disconnected");
+     broadcastUsers();
   });
 });
 

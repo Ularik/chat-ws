@@ -31,7 +31,7 @@ const UserMenu: React.FC<Props> = ({ user }) => {
   return (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3}}>
       <Button onClick={handleClick} color="inherit">
-        Hello, {user.displayName}
+        Hello, {user.displayName || user.username}
       </Button>
 
       <Menu

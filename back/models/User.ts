@@ -96,7 +96,7 @@ UserSchema.methods.generateToken = function () {
 
 UserSchema.set("toJSON", {
   transform: (doc, ret, options) => {
-    const { password, token, ...rets } = ret;
+    const { password, ...rets } = ret;
     return rets;
   },
 });

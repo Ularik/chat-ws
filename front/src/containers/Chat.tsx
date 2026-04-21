@@ -12,7 +12,7 @@ interface Props {
 
 const Chat: React.FC<Props> = ({ user }) => {
     const navigate = useNavigate();
-
+    const [users, setUsers] = useState<User[]>([]);
       const [message, setMessage] = useState<SendingMessage>({
         type: "SEND_MESSAGE",
         user: user?.username,
@@ -32,7 +32,6 @@ const Chat: React.FC<Props> = ({ user }) => {
         if (message.payload.trim() === '') return;
 
         if (ws.current) {
-            console.log(message)
             ws.current.send(JSON.stringify(message));
             setMessage({
               type: "SEND_MESSAGE",
@@ -48,38 +47,36 @@ const Chat: React.FC<Props> = ({ user }) => {
         return;
     }
 
-    const socket = new WebSocket("ws://localhost:8001/chat/");
-    ws.current = socket;
+    ws.current = new WebSocket("ws://localhost:8001/chat/");
 
-    socket.onopen = () => {
-        console.log("Connected to WS");
-        socket.send(
+    ws.current.onopen = () => {
+      console.log("Connected to WS");
+      ws.current?.send(
         JSON.stringify({
-            type: "LOGIN",
-            user: user.username,
-            payload: "",
+          type: "LOGIN",
+          payload: user.token,
         }),
-        );
+      );
     };
 
-    socket.onmessage = (event) => {
-        const decodedMessage = JSON.parse(event.data) as ComingMessage;
-        if (decodedMessage.type === "SEND_MESSAGE") {
-            setLastMessages((prev) => [...prev, decodedMessage]);
-        }
+    ws.current.onmessage = (event) => {
+      const decodedMessage = JSON.parse(event.data) as ComingMessage;
+      if (decodedMessage.type === "SEND_MESSAGE") {
+        setLastMessages((prev) => [...prev, decodedMessage]);
+      } else if (decodedMessage.type === "USERS") {
+        console.log(decodedMessage.payload);
+        // setUsers(decodedMessage.payload as unknown as User[]);
+      }
     };
 
-    socket.onclose = () => console.log("ws closed");
+    ws.current.onclose = (e) => {
+      console.log("ws closed", e.code, e.reason);
+    };
 
     return () => {
-        if (socket.readyState === WebSocket.OPEN) {
-        socket.send(
-            JSON.stringify({ type: "LOGOUT", user: user.username, payload: "" }),
-        );
-        }
-        socket.close();
+          ws.current?.close();
     };
-    }, [user, navigate]);
+    }, [navigate]);
 
     return (
       <Grid container spacing={2}>
