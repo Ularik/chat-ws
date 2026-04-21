@@ -85,16 +85,18 @@ app.ws("/chat", async (ws, req) => {
       } else if (commingMes.type === "SEND_MESSAGE") {
         if (!client.user) return;
 
-        const newMess = new MessagesOrm({
+        const data = {
           type: commingMes.type,
           user: client.user,
           payload: commingMes.payload,
-        });
+        };
+
+        const newMess = new MessagesOrm(data);
 
         await newMess.save();
 
         connectedClients.forEach((client) => {
-          client.ws.send(JSON.stringify(newMess));
+          client.ws.send(JSON.stringify({...data, payload: [data.payload]}));
         });
       }
     } catch (err) {

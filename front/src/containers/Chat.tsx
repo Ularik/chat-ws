@@ -1,4 +1,4 @@
-import { Box, Button, TextField } from "@mui/material";
+import { Box, Button, TextField, Typography } from "@mui/material";
 import type { ComingMessage, SendingMessage, User } from "../types";
 import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router";
@@ -12,14 +12,15 @@ interface Props {
 
 const Chat: React.FC<Props> = ({ user }) => {
     const navigate = useNavigate();
-    const [users, setUsers] = useState<User[]>([]);
+    const [users, setUsers] = useState<string[]>([]);
       const [message, setMessage] = useState<SendingMessage>({
         type: "SEND_MESSAGE",
         user: user?.username,
         payload: "",
       });
       const [lastMessages, setLastMessages] = useState<ComingMessage[]>([]);
-    
+      
+      const containerRef = useRef<HTMLDivElement | null>(null);
       const ws = useRef<WebSocket | null>(null);
 
       const changePayload = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -64,8 +65,7 @@ const Chat: React.FC<Props> = ({ user }) => {
       if (decodedMessage.type === "SEND_MESSAGE") {
         setLastMessages((prev) => [...prev, decodedMessage]);
       } else if (decodedMessage.type === "USERS") {
-        console.log(decodedMessage.payload);
-        // setUsers(decodedMessage.payload as unknown as User[]);
+        setUsers(decodedMessage.payload);
       }
     };
 
@@ -78,19 +78,40 @@ const Chat: React.FC<Props> = ({ user }) => {
     };
     }, [navigate]);
 
+    useEffect(() => {
+      containerRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [lastMessages]);
+
     return (
       <Grid container spacing={2}>
         <Grid size={4}>
           <Box>
-            {user?.username}
+            {users.map((name) => (
+              <Typography key={name} sx={{ fontSize: "25px" }}>
+                {name}
+              </Typography>
+            ))}
           </Box>
         </Grid>
         <Grid size={8}>
           <Box component={"form"} onSubmit={sendMessage} sx={{ width: "100%" }}>
-            <Box sx={{ minHeight: "400px", width: "100%" }}>
-              {lastMessages.map((message) => (
-                <MessageItem key={message._id} message={message} />
-              ))}
+            <Box
+              sx={{
+                minHeight: "400px",
+                width: "100%",
+                maxHeight: "500px",
+                overflow: "auto",
+              }}
+            >
+              {lastMessages.map((message, index) => {
+                if (index !== lastMessages.length - 1) return <MessageItem key={message._id} message={message} />
+                else return (
+                  <Box key={message._id} ref={containerRef}>
+                    <MessageItem message={message} />
+                  </Box>
+                );
+              }
+              )}
             </Box>
             <TextField
               type="outline"
@@ -99,7 +120,7 @@ const Chat: React.FC<Props> = ({ user }) => {
               value={message.payload}
               onChange={changePayload}
             />
-            <Button type="submit" variant="outlined">
+            <Button sx={{ marginLeft: 3}} type="submit" variant="outlined">
               Send
             </Button>
           </Box>

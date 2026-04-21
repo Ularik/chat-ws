@@ -42,7 +42,7 @@ export interface ComingMessage {
   _id: string;
   type: "SEND_MESSAGE" | "LOGIN" | "LOGOUT" | "USERS";
   user?: UserOnlyName;
-  payload: string;
+  payload: string[];
   createdAt: Date;
 }
 
